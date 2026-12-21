@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SITE } from '@/config/site';
+import ThemeSwitcher from "./ThemeSwitcher";
 import { useAccess } from '@/lib/storage';
 import { fmtDate } from '@/lib/format';
 
