@@ -2,9 +2,12 @@ import topics from './topics.json';
 
 export const SITE = {
   name: 'ЭЕШ Нийгэм',
+  slogan: 'Өнөөдрийн түвшнээсээ маргаашийн амжилт руу.',
   description:
     'Нийгмийн ухааны ЭЕШ-д бэлдэх тест, дасгал. Өмнөх жилүүдийн хувилбар, сэдэв сэдвээр тайлбартай.',
 };
+
+export const SLOGAN = SITE.slogan;
 
 export const TOPICS = topics;
 export const topicName = (id) => TOPICS.find((t) => t.id === id)?.name || id;
