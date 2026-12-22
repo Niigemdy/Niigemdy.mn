@@ -6,48 +6,66 @@
 export const PLANS = [
   {
     id: 'free',
-    name: 'Үнэгүй сорил',
+    name: 'FREE',
     price: 0,
     days: 0,
-    period: 'Бүртгэлгүй, төлбөргүй',
-    cta: 'Үнэгүй сорих',
-    features: ['1 жишиг ЭЕШ-ийн хувилбар', 'Дасгалын нээлттэй хэсэг', 'Асуулт бүрийн тайлбар'],
+    period: 'Үндсэн боломж',
+    cta: 'Үнэгүй эхлэх',
+    features: ['Анхны үнэгүй оношилгоо', 'Үндсэн үр дүн', 'Хязгаарлагдмал дасгал', 'Сонгогдсон хичээл', 'Үндсэн ахиц хяналт'],
   },
   {
     id: '1m',
-    name: '1 сар',
+    name: 'MONTHLY',
     price: 9900,
     days: 30,
-    period: '30 хоногийн эрх',
+    period: '30 хоног',
     cta: 'Эрх авах',
-    features: ['Бүх ЭЕШ-ийн хувилбар', 'Бүх сэдвийн EASY, MEDIUM, HARD дасгал', 'Асуулт бүрийн тайлбар'],
+    features: ['Бүх асуултын сан', 'Шалгалтын симулятор', 'Бүх тайлбар, дасгал', 'Алдааны тэмдэглэл', 'Видео сан'],
   },
   {
     id: '3m',
-    name: '3 сар',
+    name: '3 MONTHS',
     price: 24900,
     days: 90,
-    period: '90 хоногийн эрх',
-    badge: 'Хамгийн эрэлттэй',
+    period: '90 хоног',
+    cta: 'Эрх авах',
+    features: ['MONTHLY-ийн бүх боломж', 'Шинэ хувилбар нэмэгдэхэд шууд нээгдэнэ', 'Улирлын турш бэлдэхэд тохиромжтой'],
+  },
+  {
+    id: 'until-eesh',
+    name: 'UNTIL ЭЕШ',
+    price: 39900,
+    days: 0, // special: expires at the configured exam date, not after N days
+    untilEesh: true,
+    period: 'ЭЕШ-ийн хугацаа хүртэл',
+    badge: 'ЭЕШ хүртэл',
     highlight: true,
     cta: 'Эрх авах',
-    features: ['1 сарын бүх боломж', 'Шинэ хувилбар нэмэгдэхэд шууд нээгдэнэ', 'Улирлын турш бэлдэхэд тохиромжтой'],
+    features: [
+      '3 MONTHS-ын бүх боломж',
+      'Тохируулсан ЭЕШ-ийн огноо хүртэл хүчинтэй',
+      'Шалгалт өгөхөд нэг ч өдөр хугацаа алдахгүй',
+    ],
   },
   {
     id: '1y',
-    name: '1 жил',
-    price: 89000,
+    name: 'YEARLY',
+    price: 89900,
     days: 365,
-    period: '365 хоногийн эрх',
-    badge: 'Бүтэн жилийн эрх',
+    period: '365 хоног',
+    badge: 'Хамгийн их хэмнэлт',
     cta: 'Эрх авах',
     features: [
-      '3 сарын бүх боломж',
+      'UNTIL ЭЕШ-ийн бүх боломж',
       '✨ Бонус: цээжлэх хураангуй хуудас (cheat sheet)',
       '✨ Шинэ хувилбаруудыг нэмэлт төлбөргүй',
     ],
   },
 ];
+
+// The configured ЭЕШ examination date. UNTIL ЭЕШ plans expire at this date.
+// Update each year; null disables the countdown.
+export const EESH_DATE = '2027-06-01'; // placeholder — owner must set the real exam date
 
 // Shown on /unlock. Replace with your real details.
 export const PAYMENT = {
@@ -65,5 +83,6 @@ export const PAYMENT = {
 export const ACCESS_CODES = {
   'DEMO-1M': '1m',
   'DEMO-3M': '3m',
+  'DEMO-EESH': 'until-eesh',
   'DEMO-1Y': '1y',
 };
