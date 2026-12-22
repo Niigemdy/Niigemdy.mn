@@ -2,49 +2,112 @@
 @tailwind components;
 @tailwind utilities;
 
-:root,
-[data-theme="light-pink"] {
-  --bg: #fff5f8;
-  --surface: #ffffff;
-  --surface-2: #fce7f0;
-  --text: #2a1820;
-  --muted: #6e4f5c;
-  --border: #f0c9d8;
-  --accent: #c99b2e;
-  --accent-soft: #f7ebd0;
+/* ════════════════════════════════════════════════════════════
+   8 palettes × Light/Dark. data-theme="<palette>-light" / "-dark".
+   Resolved inline in <head> (layout.js) and by ThemeSwitcher.
+   ════════════════════════════════════════════════════════════ */
+
+/* ── 1. Soft Red ─────────────────────────────────────────────── */
+[data-theme="soft-red-light"] {
+  --bg: #fdf5f4; --surface: #ffffff; --surface-2: #fde7e4;
+  --text: #33191a; --muted: #7c4a4a; --border: #f0c9c4;
+  --accent: #d9534f; --accent-contrast: #ffffff; --accent-soft: #fde3e1;
+}
+[data-theme="soft-red-dark"] {
+  --bg: #1c0e0e; --surface: #2b1616; --surface-2: #3d2020;
+  --text: #fbeeee; --muted: #d6b0b0; --border: #59302f;
+  --accent: #ef8a86; --accent-contrast: #1c0e0e; --accent-soft: rgba(239, 138, 134, 0.16);
 }
 
-[data-theme="light-blue"] {
-  --bg: #f2f8ff;
-  --surface: #ffffff;
-  --surface-2: #e3f0ff;
-  --text: #132238;
-  --muted: #4b6584;
-  --border: #c5dcf7;
-  --accent: #c69728;
-  --accent-soft: #f7ebd0;
+/* ── 2. Soft Orange ──────────────────────────────────────────── */
+[data-theme="soft-orange-light"] {
+  --bg: #fdf6ee; --surface: #ffffff; --surface-2: #fdeadb;
+  --text: #31281c; --muted: #7d6248; --border: #f0d4b8;
+  --accent: #e8873a; --accent-contrast: #ffffff; --accent-soft: #fde6d2;
+}
+[data-theme="soft-orange-dark"] {
+  --bg: #1c1207; --surface: #2b1d0e; --surface-2: #3d2a15;
+  --text: #fbeee1; --muted: #d6bd9b; --border: #59401f;
+  --accent: #f0a35c; --accent-contrast: #1c1207; --accent-soft: rgba(240, 163, 92, 0.16);
 }
 
-[data-theme="dark-navy"] {
-  --bg: #0b1528;
-  --surface: #12213d;
-  --surface-2: #192d52;
-  --text: #f3f6fc;
-  --muted: #b3c2dc;
-  --border: #28416e;
-  --accent: #e0b84c;
-  --accent-soft: rgba(224, 184, 76, 0.16);
+/* ── 3. Soft Yellow ──────────────────────────────────────────── */
+[data-theme="soft-yellow-light"] {
+  --bg: #fdfaf0; --surface: #ffffff; --surface-2: #f8f1d9;
+  --text: #332c17; --muted: #7a6d47; --border: #eadfc0;
+  --accent: #c9a227; --accent-contrast: #ffffff; --accent-soft: #f7efd3;
+}
+[data-theme="soft-yellow-dark"] {
+  --bg: #191708; --surface: #272310; --surface-2: #383318;
+  --text: #faf5e0; --muted: #d1c9a0; --border: #4d4725;
+  --accent: #e0c25c; --accent-contrast: #191708; --accent-soft: rgba(224, 194, 92, 0.16);
 }
 
-[data-theme="dark-burgundy"] {
-  --bg: #1c0b12;
-  --surface: #2b121c;
-  --surface-2: #3d1927;
-  --text: #fbf2f5;
-  --muted: #d6b6c2;
-  --border: #59263a;
-  --accent: #e2ba52;
-  --accent-soft: rgba(226, 186, 82, 0.16);
+/* ── 4. Soft Green ───────────────────────────────────────────── */
+[data-theme="soft-green-light"] {
+  --bg: #f2faf4; --surface: #ffffff; --surface-2: #ddf3e3;
+  --text: #1a3324; --muted: #4a7a5e; --border: #c2e3cd;
+  --accent: #2f9e5e; --accent-contrast: #ffffff; --accent-soft: #dcf3e5;
+}
+[data-theme="soft-green-dark"] {
+  --bg: #0d1f13; --surface: #15291b; --surface-2: #1e3b26;
+  --text: #ebf7ee; --muted: #a7c9b3; --border: #2d5439;
+  --accent: #4fbf7f; --accent-contrast: #0d1f13; --accent-soft: rgba(79, 191, 127, 0.16);
+}
+
+/* ── 5. Code Blue (deep blue) ────────────────────────────────── */
+[data-theme="code-blue-light"] {
+  --bg: #eef4fb; --surface: #ffffff; --surface-2: #d9e7f6;
+  --text: #10233d; --muted: #47607f; --border: #bcd3ea;
+  --accent: #1f5fd0; --accent-contrast: #ffffff; --accent-soft: #d9e6fa;
+}
+[data-theme="code-blue-dark"] {
+  --bg: #0b1528; --surface: #12213d; --surface-2: #192d52;
+  --text: #f3f6fc; --muted: #b3c2dc; --border: #28416e;
+  --accent: #5c8df0; --accent-contrast: #0b1528; --accent-soft: rgba(92, 141, 240, 0.16);
+}
+
+/* ── 6. Baby Blue (#CFE5F4) ─────────────────────────────────── */
+[data-theme="baby-blue-light"] {
+  --bg: #cfe5f4; --surface: #ffffff; --surface-2: #e4f0f9;
+  --text: #1c3247; --muted: #4f6b83; --border: #a9c9e0;
+  --accent: #3d7fb5; --accent-contrast: #ffffff; --accent-soft: #e8f2fa;
+}
+[data-theme="baby-blue-dark"] {
+  --bg: #122434; --surface: #1a3046; --surface-2: #234058;
+  --text: #eaf3fa; --muted: #a5bed3; --border: #33556f;
+  --accent: #7db4dd; --accent-contrast: #122434; --accent-soft: rgba(125, 180, 221, 0.16);
+}
+
+/* ── 7. Soft Purple ──────────────────────────────────────────── */
+[data-theme="soft-purple-light"] {
+  --bg: #f6f1fb; --surface: #ffffff; --surface-2: #e9dff7;
+  --text: #2a2038; --muted: #5c4a7a; --border: #d7c6ec;
+  --accent: #7a5bbf; --accent-contrast: #ffffff; --accent-soft: #ece4f8;
+}
+[data-theme="soft-purple-dark"] {
+  --bg: #16101f; --surface: #221a30; --surface-2: #2f2441;
+  --text: #f2edfa; --muted: #c0b3d6; --border: #45375e;
+  --accent: #a48ade; --accent-contrast: #16101f; --accent-soft: rgba(164, 138, 222, 0.16);
+}
+
+/* ── 8. Baby Pink (#F9DCDC) ─────────────────────────────────── */
+[data-theme="baby-pink-light"] {
+  --bg: #f9dcdc; --surface: #ffffff; --surface-2: #fdeaea;
+  --text: #3a2020; --muted: #7c4f4f; --border: #e9bcbc;
+  --accent: #b5526c; --accent-contrast: #ffffff; --accent-soft: #f7e0e3;
+}
+[data-theme="baby-pink-dark"] {
+  --bg: #22101a; --surface: #321b26; --surface-2: #432531;
+  --text: #faecef; --muted: #d2abb5; --border: #5e3546;
+  --accent: #d47f93; --accent-contrast: #22101a; --accent-soft: rgba(212, 127, 147, 0.16);
+}
+
+/* Fallback before JS resolves the theme (matches code-blue-light). */
+:root {
+  --bg: #eef4fb; --surface: #ffffff; --surface-2: #d9e7f6;
+  --text: #10233d; --muted: #47607f; --border: #bcd3ea;
+  --accent: #1f5fd0; --accent-contrast: #ffffff; --accent-soft: #d9e6fa;
 }
 
 html,
@@ -52,4 +115,65 @@ body {
   background-color: var(--bg);
   color: var(--text);
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ── Reusable component classes (were referenced but never defined) ── */
+@layer components {
+  .card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1.5rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    transition: filter 0.15s ease, background-color 0.15s ease;
+    cursor: pointer;
+  }
+  .btn-primary {
+    background-color: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .btn-primary:hover {
+    filter: brightness(1.08);
+  }
+  .btn-soft {
+    background-color: var(--accent-soft);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-soft:hover {
+    filter: brightness(1.02);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+/* ── Inputs follow the theme ── */
+input,
+select,
+textarea {
+  background-color: var(--bg);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Respect users who prefer less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
