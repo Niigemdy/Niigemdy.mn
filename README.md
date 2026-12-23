@@ -112,7 +112,7 @@ Practice progress ("3/5" bars) is stored in the visitor's `localStorage`. Changi
 
 ## Add content yourself
 
-**New exam:** copy `data/exams/2026-A.json` → `2026-B.json`, change `id`, `variant`, questions. Save, `npm run validate`, commit.
+**New exam:** save it as `data/exams/<year>/<variant>.json` (e.g. `data/exams/2026/B.json`). The `id` inside must equal `year-variant` (e.g. `2026-B`). Save, `npm run validate`, commit. Year subfolders and flat files both work.
 
 **New exercise topic:** copy `international-relations.json` → `sociology.json` (id from `config/topics.json`: `sociology`, `culture`, `economics`, `law`, `politics`). Set `topicId` to match the filename. The topic pill switches from "удахгүй" to active automatically.
 
@@ -121,6 +121,12 @@ Practice progress ("3/5" bars) is stored in the visitor's `localStorage`. Changi
 **Images:** put the file in `public/images/` and reference it as `"/images/name.png"`.
 
 **Prices, bank details, codes:** edit `config/access.js`.
+
+**Exam date (UNTIL ЭЕШ package):** set `EESH_DATE` in `config/access.js` to the real ЭЕШ date (`'2026-06-05'` format). UNTIL ЭЕШ access expires at that date instead of after N days.
+
+## Themes (8 palettes × Light/Dark/System)
+
+`components/ThemeSwitcher.js` + `lib/theme.js` + the `[data-theme="…"]` blocks in `app/globals.css`. The 8 palettes: Soft Red, Soft Orange, Soft Yellow, Soft Green, Code Blue, Baby Blue (#CFE5F4), Soft Purple, Baby Pink (#F9DCDC). The user picks a palette and a mode (Өдөр / Шөнө / Систем); System follows the OS setting live. Saved in `localStorage` key `niigemdy-theme-v2` per device. An inline script in `app/layout.js` applies the saved theme before first paint, so there is no wrong-theme flash. Component classes `.btn`, `.btn-primary`, `.btn-soft`, `.card` in `globals.css` are themed via CSS variables — prefer them over hard-coded Tailwind colors so the whole site follows the palette.
 
 Files starting with `_` are ignored (handy for drafts: `_draft.json`).
 `npm run validate` reports broken JSON, wrong answer letters, duplicate ids, missing images. The build fails on errors, so a typo cannot reach production.
