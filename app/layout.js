@@ -18,28 +18,51 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#eef4fb',
+  themeColor: '#effaff',
 };
 
 // Runs before first paint: resolves saved palette × mode (incl. System)
-// to a data-theme attribute so there is no wrong-theme flash.
+// and writes the theme's CSS variables directly — same math as lib/theme.js
+// (PALETTES × Light/Dark/System) so there is no wrong-theme flash.
+// Mirrors the 7-palette v5 system in lib/theme.js.
+const PALETTES = {
+  'soft-red':    { light: '#fff1f1', accent: '#f47174', darkAccent: '#a30000' },
+  'soft-orange': { light: '#fff5ed', accent: '#ffab75', darkAccent: '#ff8000' },
+  'soft-yellow': { light: '#fffbea', accent: '#fff5c2', darkAccent: '#ffe100' },
+  'soft-green':  { light: '#f3faeb', accent: '#b6e090', darkAccent: '#00bd7b' },
+  'baby-blue':   { light: '#effaff', accent: '#c2feff', darkAccent: '#00bcf0' },
+  'soft-purple': { light: '#f6f1ff', accent: '#ccb8ff', darkAccent: '#7100c2' },
+  'baby-pink':   { light: '#fff1f6', accent: '#ffc7da', darkAccent: '#ff4d9d' },
+};
 const themeBootstrap = `
 (function () {
   try {
-    var raw = localStorage.getItem('niigemdy-theme-v2');
+    var raw = localStorage.getItem('niigemdy-theme-v5');
     var p = raw ? JSON.parse(raw) : null;
-    var palette = p && p.palette ? p.palette : 'code-blue';
+    var palette = p && p.palette ? p.palette : 'baby-blue';
     var mode = p && p.mode ? p.mode : 'light';
     if (mode === 'system') {
       mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
     if (mode !== 'dark') mode = 'light';
-    var valid = ['soft-red','soft-orange','soft-yellow','soft-green','code-blue','baby-blue','soft-purple','baby-pink'];
-    if (valid.indexOf(palette) === -1) palette = 'code-blue';
-    document.documentElement.setAttribute('data-theme', palette + '-' + mode);
-  } catch (e) {
-    document.documentElement.setAttribute('data-theme', 'code-blue-light');
-  }
+    if (!PALETTES[palette]) palette = 'baby-blue';
+    var pal = PALETTES[palette];
+    var isDark = mode === 'dark';
+    var accent = isDark ? pal.darkAccent : pal.accent;
+    var bg = isDark ? '#191b20' : pal.light;
+    var r = document.documentElement;
+    r.setAttribute('data-theme', palette + '-' + mode);
+    r.style.setProperty('--bg', bg);
+    r.style.setProperty('--accent', accent);
+    r.style.setProperty('--text', isDark ? '#f4f5f7' : '#171717');
+    r.style.setProperty('--muted', isDark ? '#b7bbc4' : '#55565b');
+    r.style.setProperty('--surface', isDark ? '#22252b' : '#ffffff');
+    r.style.setProperty('--surface-2', isDark ? '#2b2f37' : '#f7f7f8');
+    r.style.setProperty('--border', isDark ? '#383c45' : '#e9e9ec');
+    r.style.setProperty('--accent-soft', isDark ? accent + '22' : accent + '55');
+    r.style.setProperty('--accent-contrast', isDark ? '#ffffff' : '#171717');
+    r.style.colorScheme = isDark ? 'dark' : 'light';
+  } catch (e) {}
 })();
 `;
 

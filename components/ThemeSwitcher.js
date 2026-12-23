@@ -1,7 +1,15 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
-import { PALETTES, MODES, readPrefs, writePrefs, applyTheme, DEFAULT_PREFS } from '@/lib/theme';
+import {
+  PALETTES,
+  MODES,
+  readPrefs,
+  writePrefs,
+  applyTheme,
+  watchSystemTheme,
+  DEFAULT_PREFS,
+} from '@/lib/theme';
 
 export default function ThemeSwitcher() {
   const [prefs, setPrefs] = useState(DEFAULT_PREFS);
@@ -10,20 +18,12 @@ export default function ThemeSwitcher() {
 
   useEffect(() => {
     const saved = readPrefs();
-    if (saved) {
-      setPrefs(saved);
-      applyTheme(saved.palette, saved.mode);
-    }
+    setPrefs(saved);
+    applyTheme(saved.palette, saved.mode);
   }, []);
 
   // Follow OS light/dark while in System mode.
-  useEffect(() => {
-    if (prefs.mode !== 'system') return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = () => applyTheme(prefs.palette, 'system');
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, [prefs]);
+  useEffect(() => watchSystemTheme(prefs.palette, prefs.mode), [prefs]);
 
   // Close on outside click / Escape.
   useEffect(() => {
