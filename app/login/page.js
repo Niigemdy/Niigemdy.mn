@@ -49,19 +49,34 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   async function submit(e) {
-    e.preventDefault();
-    setError('');
-    setBusy(true);
+  e.preventDefault();
+
+  if (busy) return;
+
+  setError('');
+  setBusy(true);
+
+  try {
     const digits = phone.replace(/\D/g, '');
-    const res = tab === 'login' ? await login(digits, password) : await signup(digits, password, grade);
-    setBusy(false);
-    if (!res.ok) {
-      setError(res.error);
+
+    const res = tab === 'login'
+      ? await login(digits, password)
+      : await signup(digits, password, grade);
+
+    if (!res?.ok) {
+      setError(res?.error || 'Хүсэлт амжилтгүй боллоо. Дахин оролдоно уу.');
       return;
     }
-    // New signup → profile setup → welcome. Existing user → dashboard.
-    router.push(res.data?.isNewUser ? '/profile?welcome=1' : '/dashboard');
+
+    router.push(
+      res.data?.isNewUser ? '/profile?welcome=1' : '/dashboard'
+    );
+  } catch (err) {
+    setError('Сервертэй холбогдож чадсангүй. Дахин оролдоно уу.');
+  } finally {
+    setBusy(false);
   }
+}
 
   if (ready && user) {
     return (
