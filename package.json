@@ -2,7 +2,9 @@
   "name": "eesh-social-prep",
   "version": "1.0.0",
   "private": true,
-  "engines": { "node": ">=18.17" },
+  "engines": {
+    "node": ">=18.17"
+  },
   "scripts": {
     "dev": "next dev",
     "validate": "node scripts/validate-content.mjs",
@@ -10,6 +12,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "better-sqlite3": "^13.2.0",
     "next": "14.2.15",
     "react": "18.3.1",
     "react-dom": "18.3.1"

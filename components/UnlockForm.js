@@ -1,5 +1,8 @@
 "use client";
 import { useState } from "react";
+import { PLANS } from "@/config/access";
+import { useAuth } from "@/lib/auth-client";
+import { fmtPrice } from "@/lib/format";
 
 const BANK_INFO = {
   bank: "Голомт банк",
@@ -8,9 +11,12 @@ const BANK_INFO = {
 };
 
 export default function UnlockForm({ amountText = "9,900₮", onConfirm }) {
+  const { user, membership } = useAuth();
   const [copied, setCopied] = useState(false);
   const [senderRef, setSenderRef] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [planId, setPlanId] = useState("1m");
+  const [notice, setNotice] = useState("");
 
   async function handleCopy() {
     try {
@@ -20,12 +26,29 @@ export default function UnlockForm({ amountText = "9,900₮", onConfirm }) {
     } catch {}
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (!senderRef.trim()) return;
-    setSubmitted(true);
+    const ref = senderRef.trim();
+    if (!ref) return;
+    setNotice("");
+    if (!user) {
+      // Anonymous: keep the old behavior (message only), prompt login.
+      setSubmitted(true);
+      return;
+    }
+    const r = await fetch("/api/payments", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ planId, ref }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (r.ok) {
+      setSubmitted(true);
+    } else {
+      setNotice(data.error || "Илгээж чадсангүй.");
+    }
     if (typeof onConfirm === "function") {
-      onConfirm(senderRef.trim());
+      onConfirm(ref);
     }
   }
 
@@ -38,6 +61,18 @@ export default function UnlockForm({ amountText = "9,900₮", onConfirm }) {
         border: "1px solid var(--accent)",
       }}
     >
+      {membership?.premium && membership.expiresAt && (
+        <div
+          className="rounded-xl p-3 text-sm"
+          style={{
+            backgroundColor: "color-mix(in srgb, #10b981 14%, var(--surface))",
+            border: "1px solid #10b981",
+          }}
+        >
+          Таны одоогийн эрх: <b>{membership.planName}</b>, {new Date(membership.expiresAt).toLocaleDateString("mn-MN")} хүртэл идэвхтэй. Шинэ багц нэмж авбал хугацаа нь үргэлжилнэ.
+        </div>
+      )}
+
       <div className="flex items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-bold">Дансаар эрх идэвхжүүлэх</h2>
@@ -53,8 +88,21 @@ export default function UnlockForm({ amountText = "9,900₮", onConfirm }) {
             border: "1px solid var(--accent)",
           }}
         >
-          {amountText}
+          {fmtPrice(PLANS.find((p) => p.id === planId)?.price) || amountText}
         </span>
+      </div>
+
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar">
+        {PLANS.filter((p) => p.id !== "free").map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => setPlanId(p.id)}
+            className={`pill shrink-0 ${planId === p.id ? "pill-on" : ""}`}
+          >
+            {p.name} · {fmtPrice(p.price)}
+          </button>
+        ))}
       </div>
 
       <div
@@ -117,6 +165,12 @@ export default function UnlockForm({ amountText = "9,900₮", onConfirm }) {
         </button>
       </form>
 
+      {notice && (
+        <p className="rounded-xl p-3 text-xs font-medium" style={{ backgroundColor: "var(--accent-soft)", border: "1px solid var(--accent)" }}>
+          {notice}
+        </p>
+      )}
+
       {submitted && (
         <p
           className="rounded-xl p-3 text-xs font-medium"
@@ -125,7 +179,9 @@ export default function UnlockForm({ amountText = "9,900₮", onConfirm }) {
             border: "1px solid var(--accent)",
           }}
         >
-          Хүлээн авлаа. Төлбөр шалгагдсаны дараа эрх идэвхжинэ.
+          {user
+            ? `Хүлээн авлаа. «${PLANS.find((p) => p.id === planId)?.name || planId}» багцын төлбөрийг шалгагчихаад таны эрх автоматаар идэвхжинэ.`
+            : "Хүлээн авлаа. Төлбөр шалгагдсаны дараа эрх идэвхжинэ. Бүртгэлтэй бол нэвтэрч ороод илгээвэл эрх чинь автоматаар нээгдэнэ."}
         </p>
       )}
     </div>

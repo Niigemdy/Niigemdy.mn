@@ -3,13 +3,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SITE } from '@/config/site';
 import ThemeSwitcher from './ThemeSwitcher';
-import { useAccess } from '@/lib/storage';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/auth-client';
 import { fmtDate } from '@/lib/format';
 
 export function TopBar() {
-  const { ready, active, expiresAt } = useAccess();
-  const { user } = useAuth();
+  const { user, membership } = useAuth();
+  const active = membership?.premium || false;
+  const expiresAt = membership?.expiresAt;
   return (
     <header
       className="sticky top-0 z-30 backdrop-blur"
@@ -35,23 +35,23 @@ export function TopBar() {
         <div className="flex items-center gap-2">
           <ThemeSwitcher />
           <Link
-            href="/login"
-            aria-label={user ? 'Миний бүртгэл' : 'Нэвтрэх'}
-            title={user ? `${user.grade}-р анги` : 'Нэвтрэх / Бүртгүүлэх'}
-            className="grid h-8 w-8 place-items-center rounded-full text-sm font-bold"
+            href={user ? '/dashboard' : '/login'}
+            aria-label={user ? 'Хяналтын самбар' : 'Нэвтрэх'}
+            title={user ? `${user.fullName || user.phone}${user.grade ? `, ${user.grade}-р анги` : ''}` : 'Нэвтрэх / Бүртгүүлэх'}
+            className="grid h-8 w-8 place-items-center overflow-hidden rounded-full text-sm font-bold"
             style={{
               backgroundColor: 'var(--accent-soft)',
               color: 'var(--accent)',
               border: '1px solid var(--accent)',
             }}
           >
-            {user ? `${user.grade}` : '👤'}
+            {user ? (user.avatar ? <img src={user.avatar} alt="" className="h-full w-full rounded-full object-cover" /> : (user.fullName?.[0] || `${user.grade || ''}` || '👤')) : '👤'}
           </Link>
           <Link
             href="/unlock"
             className="rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap"
             style={
-              ready && active
+              active
                 ? { backgroundColor: 'color-mix(in srgb, #10b981 18%, var(--surface))', color: '#0e9f6e', border: '1px solid #10b981' }
                 : {
                     backgroundColor: 'var(--accent-soft)',
@@ -60,7 +60,7 @@ export function TopBar() {
                   }
             }
           >
-            {ready && active ? `Эрх ${fmtDate(expiresAt)} хүртэл` : 'Эрх авах'}
+            {active ? `Эрх ${fmtDate(expiresAt)} хүртэл` : 'Эрх авах'}
           </Link>
         </div>
       </div>
@@ -72,7 +72,7 @@ const ITEMS = [
   { href: '/', label: 'Нүүр', icon: '🏠', match: (p) => p === '/' },
   { href: '/exams', label: 'Тест', icon: '📝', match: (p) => p.startsWith('/exam') },
   { href: '/practice', label: 'Дасгал', icon: '🎯', match: (p) => p.startsWith('/practice') },
-  { href: '/unlock', label: 'Эрх', icon: '🔑', match: (p) => p.startsWith('/unlock') },
+  { href: '/dashboard', label: 'Самбар', icon: '📊', match: (p) => p.startsWith('/dashboard') || p.startsWith('/profile') },
 ];
 
 export function BottomNav() {

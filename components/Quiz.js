@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { topicName } from '@/config/site';
 import { fmtTime } from '@/lib/format';
-import { getSetAnswers, markAnswered, resetSet, saveExamResult } from '@/lib/storage';
 import { Bar, Skeleton } from '@/components/ui';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -77,15 +76,20 @@ export default function Quiz({ title, backHref, questions, mode = 'exam', examId
 
   // Resume a saved drill: restore answers, jump to the first unanswered question.
   useEffect(() => {
-    if (!(instant && setKey)) return;
-    const saved = getSetAnswers(setKey);
-    const a = {};
-    for (const q of questions) if (saved[q.id]) a[q.id] = saved[q.id].a;
-    setAnswers(a);
-    const first = questions.findIndex((q) => !a[q.id]);
-    if (first === -1) setPhase('result');
-    else setIdx(first);
-    setReady(true);
+    if (!(instant && setKey)) { setReady(true); return; }
+    fetch(`/api/progress?set=${encodeURIComponent(setKey)}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : { progress: {} }))
+      .then((d) => {
+        const saved = d.progress?.[setKey]?.done || {};
+        const a = {};
+        for (const q of questions) if (saved[q.id]) a[q.id] = saved[q.id].a;
+        setAnswers(a);
+        const first = questions.findIndex((q) => !a[q.id]);
+        if (first === -1) setPhase('result');
+        else setIdx(first);
+        setReady(true);
+      })
+      .catch(() => setReady(true));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -105,20 +109,36 @@ export default function Quiz({ title, backHref, questions, mode = 'exam', examId
     const q = pool[idx];
     if (instant && answers[q.id]) return;
     setAnswers((p) => ({ ...p, [q.id]: letter }));
-    if (instant && setKey) markAnswered(setKey, q.id, letter, letter === q.answer);
+    if (instant && setKey) {
+      fetch('/api/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ setKey, questionId: q.id, answer: letter, ok: letter === q.answer }),
+      }).catch(() => {});
+    }
   }
 
   function finish() {
     setConfirming(false);
     setFilter('all');
     setPhase('result');
-    if (mode === 'exam' && examId && !retry) saveExamResult(examId, { score: sum.correct, total: sum.total });
+    // Exam results (score/total) are stored server-side, which recomputes
+    // the score from its own DB answers and awards XP.
+    if (mode === 'exam' && examId && !retry) {
+      fetch('/api/results', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ setId: examId, answers }),
+      }).catch(() => {});
+    }
   }
 
   function restart(onlyWrong) {
     const next = onlyWrong ? pool.filter((q) => answers[q.id] !== q.answer) : questions;
     if (!next.length) return;
-    if (!onlyWrong && instant && setKey) resetSet(setKey);
+    if (!onlyWrong && instant && setKey) {
+      fetch(`/api/progress?set=${encodeURIComponent(setKey)}`, { method: 'DELETE' }).catch(() => {});
+    }
     setPool(next);
     setAnswers({});
     setIdx(0);

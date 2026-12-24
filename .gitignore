@@ -7,3 +7,5 @@ out/
 next-env.d.ts
 .zcode-site/
 *.zip
+data/niigemdy.db*
+data/owner-key.txt

@@ -2,7 +2,7 @@ import './globals.css';
 import { Manrope } from 'next/font/google';
 import { TopBar, BottomNav } from '@/components/Nav';
 import { SITE, SLOGAN } from '@/config/site';
-import { AuthProvider } from '@/lib/auth';
+import { AuthProvider } from '@/lib/auth-client';
 
 // "cyrillic-ext" is required for Mongolian Ө and Ү.
 const font = Manrope({ subsets: ['latin', 'cyrillic', 'cyrillic-ext'], variable: '--font-sans', display: 'swap' });

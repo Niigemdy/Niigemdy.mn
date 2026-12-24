@@ -1,17 +1,16 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { useAuth } from '@/lib/auth';
-import { normalizePhone } from '@/lib/user';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/lib/auth-client';
 
 const GRADES = [9, 10, 11, 12];
 
 function fmtPhone(digits) {
-  // 99112345 → 9911 2345
   return digits.length === 8 ? `${digits.slice(0, 4)} ${digits.slice(4)}` : digits;
 }
 
-function PasswordInput({ value, onChange, placeholder = 'Нууц үг' }) {
+function PasswordInput({ value, onChange, autoComplete = 'current-password' }) {
   const [show, setShow] = useState(false);
   return (
     <div className="relative">
@@ -19,10 +18,10 @@ function PasswordInput({ value, onChange, placeholder = 'Нууц үг' }) {
         type={show ? 'text' : 'password'}
         value={value}
         onChange={onChange}
-        placeholder={placeholder}
+        placeholder="Нууц үг"
         required
         minLength={4}
-        autoComplete="current-password"
+        autoComplete={autoComplete}
         className="w-full rounded-xl px-3.5 py-2.5 pr-12 text-sm outline-none"
         style={{ background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border)' }}
       />
@@ -39,78 +38,56 @@ function PasswordInput({ value, onChange, placeholder = 'Нууц үг' }) {
   );
 }
 
-function PhoneInput({ value, onChange }) {
-  return (
-    <input
-      type="tel"
-      inputMode="numeric"
-      value={value}
-      onChange={(e) => onChange(normalizePhone(e.target.value).slice(0, 8))}
-      placeholder="9911 2345"
-      required
-      autoComplete="tel"
-      className="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none"
-      style={{ background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border)' }}
-    />
-  );
-}
-
 export default function LoginPage() {
-  const { user, ready, login, signup, logout } = useAuth();
-  const [tab, setTab] = useState('login'); // 'login' | 'signup'
+  const { login, signup, user, ready } = useAuth();
+  const router = useRouter();
+  const [tab, setTab] = useState('login');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [grade, setGrade] = useState(null);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
     setError('');
-    const res = tab === 'login' ? login(phone, password) : signup(phone, password, grade);
-    if (!res.ok) setError(res.error);
+    setBusy(true);
+    const digits = phone.replace(/\D/g, '');
+    const res = tab === 'login' ? await login(digits, password) : await signup(digits, password, grade);
+    setBusy(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    // New signup → profile setup → welcome. Existing user → dashboard.
+    router.push(res.data?.isNewUser ? '/profile?welcome=1' : '/dashboard');
   }
 
-  /* ── Logged-in profile view ─────────────────────────────── */
   if (ready && user) {
     return (
       <div className="space-y-5">
         <h1 className="text-2xl font-extrabold tracking-tight">Миний бүртгэл</h1>
         <div className="card space-y-4 p-6">
           <div className="flex items-center gap-3">
-            <span
-              className="grid h-12 w-12 place-items-center rounded-full text-lg font-extrabold"
-              style={{ background: 'var(--accent-soft)', color: 'var(--accent)', border: '1px solid var(--border)' }}
-            >
-              {String(user.grade)}
+            <span className="grid h-12 w-12 place-items-center rounded-full text-lg font-extrabold overflow-hidden" style={{ background: 'var(--accent-soft)', color: 'var(--accent)', border: '1px solid var(--border)' }}>
+              {user.avatar ? <img src={user.avatar} alt="" className="h-full w-full rounded-full object-cover" /> : user.grade || '👤'}
             </span>
             <div>
-              <p className="font-bold">{fmtPhone(user.phone)}</p>
-              <p className="text-xs" style={{ color: 'var(--muted)' }}>{user.grade}-р ангийн сурагч</p>
+              <p className="font-bold">{user.fullName || fmtPhone(user.phone)}</p>
+              <p className="text-xs" style={{ color: 'var(--muted)' }}>
+                {user.grade ? `${user.grade}-р анги` : fmtPhone(user.phone)}
+              </p>
             </div>
           </div>
-          <div className="rounded-xl p-3 text-xs leading-relaxed" style={{ background: 'var(--surface-2)', color: 'var(--muted)' }}>
-            Дасгал, сорилын дэвсгэр болон эрхийн мэдээлэл таны бүртгэлд хадгалагдана.
-          </div>
           <div className="grid gap-2">
-            <Link href="/exams" className="btn btn-primary w-full">Бэлтгэлээ үргэлжлүүлэх</Link>
-            <button type="button" className="btn btn-soft w-full" onClick={logout}>
-              Өөр бүртгэлээр нэвтрэх
-            </button>
-            <button
-              type="button"
-              className="w-full py-1 text-center text-xs font-bold"
-              style={{ color: 'var(--muted)' }}
-              onClick={logout}
-            >
-              Гарах
-            </button>
+            <Link href="/dashboard" className="btn btn-primary w-full">Хяналтын самбар</Link>
+            <Link href="/profile" className="btn btn-soft w-full">Профайл засах</Link>
           </div>
         </div>
       </div>
     );
   }
 
-  /* ── Login / Signup forms ──────────────────────────────── */
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-extrabold tracking-tight">Нэвтрэх</h1>
@@ -132,20 +109,24 @@ export default function LoginPage() {
 
       <form onSubmit={submit} className="card space-y-4 p-6">
         <div>
-          <label className="mb-1 block text-xs font-bold" htmlFor="phone">
-            Утасны дугаар
-          </label>
-          <PhoneInput value={phone} onChange={setPhone} id="phone" />
-          <p className="mt-1 text-[11px]" style={{ color: 'var(--muted)' }}>
-            Монгол улсын 8 оронтай дугаар (Жишээ: 9911 2345)
-          </p>
+          <label className="mb-1 block text-xs font-bold">Утасны дугаар</label>
+          <input
+            type="tel"
+            inputMode="numeric"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 8))}
+            placeholder="9911 2345"
+            required
+            autoComplete="tel"
+            className="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none"
+            style={{ background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border)' }}
+          />
+          <p className="mt-1 text-[11px]" style={{ color: 'var(--muted)' }}>Монгол улсын 8 оронтай дугаар (Жишээ: 9911 2345)</p>
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-bold" htmlFor="password">
-            Нууц үг
-          </label>
-          <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} />
+          <label className="mb-1 block text-xs font-bold">Нууц үг</label>
+          <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={tab === 'signup' ? 'new-password' : 'current-password'} />
         </div>
 
         {tab === 'signup' && (
@@ -153,13 +134,7 @@ export default function LoginPage() {
             <p className="mb-1.5 text-xs font-bold">Анги</p>
             <div className="grid grid-cols-4 gap-2">
               {GRADES.map((g) => (
-                <button
-                  key={g}
-                  type="button"
-                  onClick={() => setGrade(g)}
-                  aria-pressed={grade === g}
-                  className={`pill text-center ${grade === g ? 'pill-on' : ''}`}
-                >
+                <button key={g} type="button" onClick={() => setGrade(g)} aria-pressed={grade === g} className={`pill text-center ${grade === g ? 'pill-on' : ''}`}>
                   {g}
                 </button>
               ))}
@@ -167,14 +142,10 @@ export default function LoginPage() {
           </div>
         )}
 
-        {error && (
-          <p className="inset-panel p-3 text-xs font-semibold" style={{ color: '#e11d48' }}>
-            {error}
-          </p>
-        )}
+        {error && <p className="inset-panel p-3 text-xs font-semibold" style={{ color: '#e11d48' }}>{error}</p>}
 
-        <button type="submit" className="btn btn-primary w-full">
-          {tab === 'login' ? 'Нэвтрэх' : 'Бүртгүүлэх'}
+        <button type="submit" disabled={busy} className="btn btn-primary w-full">
+          {busy ? '…' : tab === 'login' ? 'Нэвтрэх' : 'Бүртгүүлэх'}
         </button>
 
         {tab === 'login' && (

@@ -1,8 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { LEVELS, topicName } from '@/config/site';
-import { useAccess, useProgress, useExamResults, resetSet } from '@/lib/storage';
+import { useAuth } from '@/lib/auth-client';
 import { Bar } from '@/components/ui';
 
 export default function Hub({ exams, topics, initialTab = 'test' }) {
@@ -50,8 +50,19 @@ function PillRow({ label, value, onChange, options }) {
 }
 
 function TestTab({ exams, topics }) {
-  const { active } = useAccess();
-  const results = useExamResults();
+  const { membership } = useAuth();
+  const active = membership?.premium || false;
+  const [results, setResults] = useState({});
+  useEffect(() => {
+    fetch('/api/results', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => {
+        const map = {};
+        for (const r of d.results || []) if (!map[r.set_id] || r.created_at > map[r.set_id].created_at) map[r.set_id] = r;
+        setResults(map);
+      })
+      .catch(() => {});
+  }, []);
   const [year, setYear] = useState('all');
   const [variant, setVariant] = useState('all');
   const [topic, setTopic] = useState('all');
@@ -113,11 +124,27 @@ function TestTab({ exams, topics }) {
 
 /* ── Дасгал ────────────────────────────────────────────── */
 function PracticeTab({ topics }) {
-  const { active } = useAccess();
-  const progress = useProgress();
+  const { membership } = useAuth();
+  const active = membership?.premium || false;
+  const [progress, setProgress] = useState({});
   const [topicId, setTopicId] = useState((topics.find((t) => t.available) || topics[0])?.id);
   const [open, setOpen] = useState('EASY');
   const topic = topics.find((t) => t.id === topicId);
+
+  useEffect(() => {
+    fetch('/api/progress', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : { progress: {} }))
+      .then((d) => setProgress(d.progress || {}))
+      .catch(() => {});
+  }, []);
+
+  const resetSet = async (key) => {
+    await fetch(`/api/progress?set=${encodeURIComponent(key)}`, { method: 'DELETE' }).catch(() => {});
+    setProgress((p) => {
+      const { [key]: _r, ...rest } = p;
+      return rest;
+    });
+  };
 
   return (
     <div className="space-y-4">
