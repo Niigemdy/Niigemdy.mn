@@ -1,33 +1,27 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ════════════════════════════════════════════════════════════
-   NIIGEMDY THEME SYSTEM — 7 palettes × Light/Dark/System.
-   The palette is resolved at runtime (lib/theme.js applyTheme and
-   the pre-paint bootstrap in layout.js), which writes the semantic
-   CSS variables. :root holds only the default (baby-blue light) so
-   the first paint is correct before JS runs.
+/* =========================================================
+   NIIGEMDY THEME SYSTEM
+   7 palettes × Light / Dark / System
+   Theme colors are managed by lib/theme.js.
+   ========================================================= */
 
-   Semantic variables:
-     --bg            page background
-     --surface       cards, panels (white in light, dark-tinted in dark)
-     --surface-2     inset panels, hover fills
-     --text          primary text
-     --muted         secondary text
-     --border        hairlines
-     --accent        accent color (saturated per palette)
-     --accent-text   readable text ON the accent color
-     --accent-soft   accent tint background
-     --accent-contrast  alias of --accent-text
-   ════════════════════════════════════════════════════════════ */
-
-/* Default: baby-blue light (matches lib/theme.js). */
+/* Default: Baby Blue Light */
 :root {
-  --bg: #effaff; --surface: #ffffff; --surface-2: #f7f7f8;
-  --text: #171717; --muted: #55565b; --border: #e9e9ec;
-  --accent: #0aa2c0; --accent-text: #ffffff;
-  --accent-soft: #0aa2c02e; --accent-contrast: #ffffff;
+  --bg: #effaff;
+  --surface: #ffffff;
+  --surface-2: #f7f7f8;
+  --text: #171717;
+  --muted: #55565b;
+  --border: #e9e9ec;
+
+  --accent: #c2feff;
+  --accent-text: #171717;
+  --accent-soft: #c2feff55;
+  --accent-contrast: #171717;
 }
 
 html,
@@ -37,8 +31,9 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* ── Reusable component classes ─────────────────────────────── */
+/* Reusable component classes */
 @layer components {
+
   .card {
     background-color: var(--surface);
     border: 1px solid var(--border);
@@ -59,28 +54,32 @@ body {
     transition: filter 0.15s ease, background-color 0.15s ease;
     cursor: pointer;
   }
+
   .btn-primary {
     background-color: var(--accent);
     color: var(--accent-text);
   }
+
   .btn-primary:hover {
     filter: brightness(1.08);
   }
+
   .btn-soft {
     background-color: var(--accent-soft);
     color: var(--text);
     border: 1px solid var(--border);
   }
+
   .btn-soft:hover {
     filter: brightness(1.02);
   }
+
   .btn:disabled {
     opacity: 0.55;
     cursor: not-allowed;
   }
 
-  /* Quiz answer option card. Uses surface colors, so in dark mode it is a
-     dark-tinted card with crisp text — never bright white. */
+  /* Quiz answer options */
   .option-card {
     display: flex;
     width: 100%;
@@ -94,30 +93,36 @@ body {
     text-align: left;
     transition: border-color 0.15s ease, background-color 0.15s ease;
   }
+
   .option-card:hover:not(:disabled) {
     border-color: var(--accent);
     background-color: var(--surface-2);
   }
+
   .option-card.is-chosen {
     border-color: var(--accent);
     background-color: var(--accent-soft);
   }
+
   .option-card.is-right {
     border-color: #10b981;
     background-color: color-mix(in srgb, #10b981 14%, var(--surface));
   }
+
   .option-card.is-wrong {
     border-color: #f43f5e;
     background-color: color-mix(in srgb, #f43f5e 14%, var(--surface));
   }
+
   .option-card.is-dim {
     opacity: 0.55;
   }
+
   .option-card:disabled {
     cursor: default;
   }
 
-  /* Round letter chip inside option cards / number chips. */
+  /* Round letter chips */
   .chip {
     display: grid;
     place-items: center;
@@ -131,15 +136,26 @@ body {
     color: var(--text);
     border: 1px solid var(--border);
   }
+
   .chip-on-accent {
     background-color: var(--accent);
     color: var(--accent-text);
     border-color: transparent;
   }
-  .chip-right { background-color: #10b981; color: #ffffff; border-color: transparent; }
-  .chip-wrong { background-color: #f43f5e; color: #ffffff; border-color: transparent; }
 
-  /* Filter/segment pill. */
+  .chip-right {
+    background-color: #10b981;
+    color: #ffffff;
+    border-color: transparent;
+  }
+
+  .chip-wrong {
+    background-color: #f43f5e;
+    color: #ffffff;
+    border-color: transparent;
+  }
+
+  /* Filter pills */
   .pill {
     flex-shrink: 0;
     border-radius: 9999px;
@@ -150,33 +166,50 @@ body {
     color: var(--text);
     border: 1px solid var(--border);
   }
+
   .pill-on {
     background-color: var(--accent);
     color: var(--accent-text);
     border-color: transparent;
   }
 
-  /* Small status badges on cards. */
+  /* Status badges */
   .badge {
     display: inline-block;
     border-radius: 9999px;
     padding: 0.125rem 0.625rem;
-    font-size: 0.6875rem; /* 11px */
+    font-size: 0.6875rem;
     font-weight: 700;
     background-color: var(--accent-soft);
     color: var(--text);
     border: 1px solid var(--border);
   }
+
   .badge-on-accent {
     background-color: var(--accent);
     color: var(--accent-text);
     border-color: transparent;
   }
-  .badge-ok   { background-color: #10b981; color: #ffffff; border-color: transparent; }
-  .badge-warn { background-color: #f59e0b; color: #171717; border-color: transparent; }
-  .badge-bad  { background-color: #f43f5e; color: #ffffff; border-color: transparent; }
 
-  /* Inset panel (explanations, hints, bank info). */
+  .badge-ok {
+    background-color: #10b981;
+    color: #ffffff;
+    border-color: transparent;
+  }
+
+  .badge-warn {
+    background-color: #f59e0b;
+    color: #171717;
+    border-color: transparent;
+  }
+
+  .badge-bad {
+    background-color: #f43f5e;
+    color: #ffffff;
+    border-color: transparent;
+  }
+
+  /* Explanation and information panels */
   .inset-panel {
     border-radius: 1rem;
     background-color: var(--surface-2);
@@ -184,13 +217,14 @@ body {
     border: 1px solid var(--border);
   }
 
-  /* Segmented control background. */
+  /* Segmented controls */
   .segment {
     background-color: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 1rem;
     padding: 0.25rem;
   }
+
   .segment-btn-on {
     background-color: var(--surface);
     color: var(--text);
@@ -198,7 +232,7 @@ body {
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
   }
 
-  /* Timer chip. */
+  /* Timer chips */
   .chip-timer {
     border-radius: 9999px;
     padding: 0.5rem 0.875rem;
@@ -208,18 +242,20 @@ body {
     color: var(--text);
     border: 1px solid var(--border);
   }
+
   .chip-timer-on {
     background-color: var(--accent);
     color: var(--accent-text);
     border-color: transparent;
   }
+
   .chip-timer-low {
     background-color: #f43f5e;
     color: #ffffff;
     border-color: transparent;
   }
 
-  /* Round back/exit button. */
+  /* Round back and exit buttons */
   .round-btn {
     display: grid;
     place-items: center;
@@ -233,7 +269,7 @@ body {
     font-size: 1.125rem;
   }
 
-  /* Number chip for question navigation. */
+  /* Question navigation */
   .num-chip {
     display: grid;
     place-items: center;
@@ -247,29 +283,43 @@ body {
     color: var(--muted);
     border: 1px solid var(--border);
   }
+
   .num-chip-on {
     background-color: var(--accent);
     color: var(--accent-text);
     border-color: transparent;
   }
+
   .num-chip-done {
     background-color: var(--accent-soft);
     color: var(--text);
     border-color: var(--border);
   }
 
-  /* Progress bar tones (ui.js Bar). */
+  /* Progress bars */
   .bar-track {
     background-color: var(--surface-2);
     border: 1px solid var(--border);
   }
-  .bar-accent { background-color: var(--accent); }
-  .bar-ok     { background-color: #10b981; }
-  .bar-warn   { background-color: #f59e0b; }
-  .bar-bad    { background-color: #f43f5e; }
+
+  .bar-accent {
+    background-color: var(--accent);
+  }
+
+  .bar-ok {
+    background-color: #10b981;
+  }
+
+  .bar-warn {
+    background-color: #f59e0b;
+  }
+
+  .bar-bad {
+    background-color: #f43f5e;
+  }
 }
 
-/* ── Inputs follow the theme ── */
+/* Inputs follow the active theme */
 input,
 select,
 textarea {
@@ -277,11 +327,13 @@ textarea {
   color: var(--text);
   border: 1px solid var(--border);
 }
+
 input::placeholder,
 textarea::placeholder {
   color: var(--muted);
   opacity: 0.8;
 }
+
 input:focus,
 select:focus,
 textarea:focus {
@@ -289,7 +341,7 @@ textarea:focus {
   outline-offset: 1px;
 }
 
-/* Respect users who prefer less motion. */
+/* Respect reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -298,3 +350,4 @@ textarea:focus {
     animation: none !important;
   }
 }
+

@@ -1,11 +1,31 @@
+# Dependencies
 node_modules/
+
+# Next.js
 .next/
 out/
-.env*.local
-.vercel
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Vercel
+.vercel/
+
+# TypeScript
 *.tsbuildinfo
 next-env.d.ts
-.zcode-site/
-*.zip
+
+# Local project data and credentials
 data/niigemdy.db*
 data/owner-key.txt
+
+# Z AI
+.zcode-site/
+*.zip
+
+# OS files
+.DS_Store
+Thumbs.db
