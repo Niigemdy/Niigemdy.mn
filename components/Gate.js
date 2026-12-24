@@ -12,7 +12,7 @@ export default function Gate({ free, children }) {
     <div className="card space-y-4 p-6 text-center">
       <div className="text-4xl">🔒</div>
       <h1 className="text-lg font-extrabold">Энэ хэсэг түгжээтэй байна</h1>
-      <p className="text-sm leading-relaxed text-slate-600">
+      <p className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
         {planType
           ? 'Таны эрхийн хугацаа дууссан байна. Шинэ код авч дахин идэвхжүүлнэ үү.'
           : 'Төлбөртэй эрх идэвхжүүлснээр бүх хувилбар, бүх түвшний дасгал нээгдэнэ.'}

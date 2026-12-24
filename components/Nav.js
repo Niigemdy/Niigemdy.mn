@@ -4,10 +4,12 @@ import { usePathname } from 'next/navigation';
 import { SITE } from '@/config/site';
 import ThemeSwitcher from './ThemeSwitcher';
 import { useAccess } from '@/lib/storage';
+import { useAuth } from '@/lib/auth';
 import { fmtDate } from '@/lib/format';
 
 export function TopBar() {
   const { ready, active, expiresAt } = useAccess();
+  const { user } = useAuth();
   return (
     <header
       className="sticky top-0 z-30 backdrop-blur"
@@ -33,11 +35,24 @@ export function TopBar() {
         <div className="flex items-center gap-2">
           <ThemeSwitcher />
           <Link
+            href="/login"
+            aria-label={user ? 'Миний бүртгэл' : 'Нэвтрэх'}
+            title={user ? `${user.grade}-р анги` : 'Нэвтрэх / Бүртгүүлэх'}
+            className="grid h-8 w-8 place-items-center rounded-full text-sm font-bold"
+            style={{
+              backgroundColor: 'var(--accent-soft)',
+              color: 'var(--accent)',
+              border: '1px solid var(--accent)',
+            }}
+          >
+            {user ? `${user.grade}` : '👤'}
+          </Link>
+          <Link
             href="/unlock"
             className="rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap"
             style={
               ready && active
-                ? { backgroundColor: '#dcfce7', color: '#166534' }
+                ? { backgroundColor: 'color-mix(in srgb, #10b981 18%, var(--surface))', color: '#0e9f6e', border: '1px solid #10b981' }
                 : {
                     backgroundColor: 'var(--accent-soft)',
                     color: 'var(--text)',

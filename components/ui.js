@@ -1,8 +1,8 @@
-export function Bar({ value, max, tone = 'bg-violet-400', className = '' }) {
+export function Bar({ value, max, tone = 'bar-accent', className = '' }) {
   const pct = max ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return (
     <div
-      className={`h-2 overflow-hidden rounded-full bg-violet-100 ${className}`}
+      className={`h-2 overflow-hidden rounded-full bar-track ${className}`}
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={max}
@@ -13,4 +13,6 @@ export function Bar({ value, max, tone = 'bg-violet-400', className = '' }) {
   );
 }
 
-export const Skeleton = ({ className = 'h-64' }) => <div className={`card animate-pulse bg-violet-50 ${className}`} />;
+export const Skeleton = ({ className = 'h-64' }) => (
+  <div className={`card animate-pulse ${className}`} style={{ background: 'var(--surface-2)' }} />
+);

@@ -10,14 +10,15 @@ export default function Hub({ exams, topics, initialTab = 'test' }) {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-extrabold tracking-tight">Бэлтгэлийн төв</h1>
-      <div role="tablist" className="grid grid-cols-2 rounded-2xl bg-violet-100 p-1">
+      <div role="tablist" className="grid grid-cols-2 rounded-2xl p-1 segment">
         {[['test', 'Тест'], ['practice', 'Дасгал']].map(([k, label]) => (
           <button
             key={k}
             role="tab"
             aria-selected={tab === k}
             onClick={() => setTab(k)}
-            className={`rounded-xl py-2.5 text-sm font-bold transition ${tab === k ? 'bg-white text-violet-800' : 'text-violet-600'}`}
+            className={`rounded-xl py-2.5 text-sm font-bold transition ${tab === k ? 'segment-btn-on' : ''}`}
+            style={tab !== k ? { color: 'var(--muted)' } : undefined}
           >
             {label}
           </button>
@@ -32,13 +33,13 @@ export default function Hub({ exams, topics, initialTab = 'test' }) {
 function PillRow({ label, value, onChange, options }) {
   return (
     <div>
-      <p className="mb-1.5 text-xs font-bold text-slate-500">{label}</p>
+      <p className="mb-1.5 text-xs font-bold" style={{ color: 'var(--muted)' }}>{label}</p>
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar">
         {[{ value: 'all', label: 'Бүгд' }, ...options].map((o) => (
           <button
             key={o.value}
             onClick={() => onChange(o.value)}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${value === o.value ? 'bg-violet-600 text-white' : 'border border-violet-100 bg-white text-violet-800'}`}
+            className={`pill ${value === o.value ? 'pill-on' : ''}`}
           >
             {o.label}
           </button>
@@ -70,7 +71,7 @@ function TestTab({ exams, topics }) {
 
       <div className="space-y-3 pt-1">
         {shown.length === 0 && (
-          <p className="card p-6 text-center text-sm text-slate-600">Шүүлтүүрт тохирох сорил олдсонгүй. Шүүлтүүрээ «Бүгд» болгоод үзнэ үү.</p>
+          <p className="card p-6 text-center text-sm" style={{ color: 'var(--muted)' }}>Шүүлтүүрт тохирох сорил олдсонгүй. Шүүлтүүрээ «Бүгд» болгоод үзнэ үү.</p>
         )}
         {shown.map((e) => {
           const locked = !e.free && !active;
@@ -81,26 +82,26 @@ function TestTab({ exams, topics }) {
               href={locked ? '/unlock' : `/exam/${e.id}`}
               className="card flex items-center gap-4 p-4 transition active:scale-[.99]"
             >
-              <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-pink-100 text-center leading-none">
+              <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-center leading-none" style={{ background: 'var(--accent-soft)', border: '1px solid var(--border)' }}>
                 <div>
-                  <p className="text-2xl font-extrabold text-pink-900">{e.variant}</p>
-                  <p className="mt-1 text-[11px] font-bold text-pink-800">{e.year}</p>
+                  <p className="text-2xl font-extrabold" style={{ color: 'var(--accent)' }}>{e.variant}</p>
+                  <p className="mt-1 text-[11px] font-bold" style={{ color: 'var(--muted)' }}>{e.year}</p>
                 </div>
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-bold leading-snug">{e.title}</p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>
                   {e.count} асуулт{e.durationMinutes ? `, ${e.durationMinutes} минут` : ''}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {e.topics.slice(0, 3).map((t) => (
-                    <span key={t} className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-800">{topicName(t)}</span>
+                    <span key={t} className="badge">{topicName(t)}</span>
                   ))}
-                  {e.topics.length > 3 && <span className="text-[11px] font-semibold text-slate-500">+{e.topics.length - 3}</span>}
+                  {e.topics.length > 3 && <span className="text-[11px] font-semibold" style={{ color: 'var(--muted)' }}>+{e.topics.length - 3}</span>}
                 </div>
               </div>
               <div className="shrink-0 text-right text-xs font-bold">
-                {locked ? <span className="text-lg">🔒</span> : res ? <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-800">{res.score}/{res.total}</span> : e.free ? <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-800">Үнэгүй</span> : null}
+                {locked ? <span className="text-lg">🔒</span> : res ? <span className="badge-ok badge">{res.score}/{res.total}</span> : e.free ? <span className="badge badge-ok">Үнэгүй</span> : null}
               </div>
             </Link>
           );
@@ -127,7 +128,7 @@ function PracticeTab({ topics }) {
             role="tab"
             aria-selected={t.id === topicId}
             onClick={() => setTopicId(t.id)}
-            className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ${t.id === topicId ? 'bg-violet-600 text-white' : 'border border-violet-100 bg-white text-violet-800'}`}
+            className={`pill flex items-center gap-1.5 ${t.id === topicId ? 'pill-on' : ''}`}
           >
             <span>{t.emoji}</span>
             {t.name}
@@ -137,7 +138,7 @@ function PracticeTab({ topics }) {
       </div>
 
       {topic && !topic.available && (
-        <div className="card p-6 text-center text-sm leading-relaxed text-slate-600">
+        <div className="card p-6 text-center text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
           «{topic.name}» сэдвийн дасгал удахгүй нэмэгдэнэ.<br />Одоогоор бусад сэдвээс сонгоно уу.
         </div>
       )}
@@ -173,22 +174,22 @@ function LevelCard({ topic, level, meta, open, onToggle, unlocked, done }) {
   return (
     <div className="card overflow-hidden">
       <button onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 px-4 pt-4 text-left">
-        <span className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold ${level.badge}`}>{level.key}</span>
+        <span className={`badge badge-on-accent ${level.badgeClass || ''}`}>{level.key}</span>
         <span className="flex-1 font-bold">{level.label}</span>
         {locked && <span aria-label="Түгжээтэй">🔒</span>}
-        {!locked && meta.free && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">Үнэгүй</span>}
-        <span className="text-sm font-extrabold text-violet-700">{completed}/{total}</span>
-        <span className={`text-violet-500 transition-transform ${open ? 'rotate-180' : ''}`}>⌄</span>
+        {!locked && meta.free && <span className="badge badge-ok">Үнэгүй</span>}
+        <span className="text-sm font-extrabold" style={{ color: 'var(--accent)' }}>{completed}/{total}</span>
+        <span className="transition-transform" style={{ color: 'var(--muted)', transform: open ? 'rotate(180deg)' : undefined }}>⌄</span>
       </button>
       <div className="px-4 pb-4 pt-3">
-        <Bar value={completed} max={total} tone={level.bar} />
+        <Bar value={completed} max={total} tone={level.barClass || 'bar-accent'} />
       </div>
 
       {open && (
-        <div className="space-y-3 border-t border-violet-100 bg-violet-50/60 p-4 text-sm">
-          <p className="leading-relaxed text-slate-600">{level.hint}</p>
+        <div className="space-y-3 border-t p-4 text-sm" style={{ borderColor: 'var(--border)', background: 'var(--surface-2)' }}>
+          <p className="leading-relaxed" style={{ color: 'var(--muted)' }}>{level.hint}</p>
           {total === 0 ? (
-            <p className="font-semibold text-slate-500">Энэ түвшний асуулт удахгүй нэмэгдэнэ.</p>
+            <p className="font-semibold" style={{ color: 'var(--muted)' }}>Энэ түвшний асуулт удахгүй нэмэгдэнэ.</p>
           ) : (
             <>
               <p className="font-semibold">
