@@ -11,14 +11,14 @@
 
 /* Default: Baby Blue Light */
 :root {
-  --bg: #effaff;
+  --bg: #b3e0ff;
   --surface: #ffffff;
   --surface-2: #f7f7f8;
   --text: #171717;
   --muted: #55565b;
   --border: #e9e9ec;
 
-  --accent: #c2feff;
+  --accent: #0099ff;
   --accent-text: #171717;
   --accent-soft: #c2feff55;
   --accent-contrast: #171717;
