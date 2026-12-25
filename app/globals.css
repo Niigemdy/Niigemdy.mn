@@ -9,7 +9,7 @@
    Theme colors are managed by lib/theme.js.
    ========================================================= */
 
-/* Default: Baby Blue Light */
+/* Default: Blue Light */
 :root {
   --bg: #b3e0ff;
   --surface: #ffffff;
