@@ -17,8 +17,8 @@ export default async function DrillPage({ params }) {
   const set = getExerciseSet(params.topic, params.difficulty.toUpperCase());
   if (!set) notFound();
 
-  const user = currentUser();
-  const premium = user ? isPremium(user.id) : false;
+  const user = await currentUser();
+  const premium = user ? await isPremium(user.id) : false;
 
   if (set.free || premium) {
     return (
