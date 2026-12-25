@@ -17,8 +17,8 @@ export default async function ExamPage({ params }) {
   const exam = getExam(params.id);
   if (!exam) notFound();
 
-  const user = currentUser();
-  const premium = user ? isPremium(user.id) : false;
+  const user = await currentUser();
+  const premium = user ? await isPremium(user.id) : false;
 
   if (exam.free || premium) {
     return (

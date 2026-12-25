@@ -5,8 +5,8 @@ import { db } from '@/lib/db';
 // GET /api/badges — the logged-in student's badges.
 export async function GET() {
   try {
-    const user = requireUser();
-    const rows = db.prepare(`
+    const user = await requireUser();
+    const rows = await db.prepare(`
       SELECT b.code, b.title, b.description, 1 AS awarded
       FROM user_badges ub JOIN badges b ON b.code = ub.code WHERE ub.user_id=?
       UNION ALL
@@ -14,7 +14,15 @@ export async function GET() {
       WHERE code NOT IN (SELECT code FROM user_badges WHERE user_id=?)`).all(user.id, user.id);
     return NextResponse.json(rows);
   } catch (e) {
-    if (e?.status) return NextResponse.json({ error: e.message }, { status: e.status });
-    return NextResponse.json({ error: 'Алдаа гарлаа.' }, { status: 500 });
+    if (e?.status) return NextResponse.json({
+      error: e.message
+    }, {
+      status: e.status
+    });
+    return NextResponse.json({
+      error: 'Алдаа гарлаа.'
+    }, {
+      status: 500
+    });
   }
 }
