@@ -9,8 +9,8 @@ import { fmtDate, fmtTime } from '@/lib/format';
 
 function Stat({ label, value, tone }) {
   return (
-    <div className="card p-4 text-center">
-      <p className="text-2xl font-extrabold" style={{ color: tone || 'var(--accent)' }}>{value}</p>
+    <div className="card p-3 text-center sm:p-4">
+      <p className="text-xl font-extrabold sm:text-2xl" style={{ color: tone || 'var(--accent)' }}>{value}</p>
       <p className="mt-0.5 text-xs font-semibold" style={{ color: 'var(--muted)' }}>{label}</p>
     </div>
   );
@@ -69,7 +69,7 @@ export default function DashboardPage() {
         </div>
       ))}
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <Stat label="Нийт XP" value={user.xp} />
         <Stat label="Сорил" value={results.length} />
         <Stat label="Дээд %" value={best ? `${best}%` : '—'} tone="#0e9f6e" />
