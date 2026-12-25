@@ -4,7 +4,9 @@ import { destroySession, clearSessionCookie, SESSION_COOKIE } from '@/lib/api-co
 
 // POST /api/auth/logout
 export async function POST() {
-  destroySession(cookies().get(SESSION_COOKIE)?.value);
+  await destroySession(cookies().get(SESSION_COOKIE)?.value);
   clearSessionCookie();
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({
+    ok: true
+  });
 }
